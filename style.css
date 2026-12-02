@@ -35,7 +35,7 @@ body::before {
   position: fixed;          /* diam saat halaman di-scroll */
   inset: 0;
   z-index: -1;              /* di belakang semua konten */
-  background-image: url("frontend-html/assets/img/pola-arab.avif");
+  background-image: url("frontend-html/assets/css/latar-belakang-pola-arab-ornamen-islam-bentuk-3d-geometris-tekstur-motif-tradisional-arab_271628-715.avif");
   background-size: 420px;   /* ukuran 1 pola; kecilkan/besarkan sesuai selera */
   background-repeat: repeat;
   background-position: center;
