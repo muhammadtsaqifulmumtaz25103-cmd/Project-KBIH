@@ -29,7 +29,19 @@ body {
   color: var(--text);
   line-height: 1.6;
 }
-
+/* ---------- Pola ornamen latar ---------- */
+body::before {
+  content: "";
+  position: fixed;          /* diam saat halaman di-scroll */
+  inset: 0;
+  z-index: -1;              /* di belakang semua konten */
+  background-image: url("frontend-html/assets/img/pola-arab.avif");
+  background-size: 420px;   /* ukuran 1 pola; kecilkan/besarkan sesuai selera */
+  background-repeat: repeat;
+  background-position: center;
+  opacity: 0.2;             /* 20% */
+  pointer-events: none;     /* tidak menghalangi klik */
+}
 a { color: var(--primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
