@@ -39,7 +39,7 @@ body::before {
   background-size: 420px;   /* ukuran 1 pola; kecilkan/besarkan sesuai selera */
   background-repeat: repeat;
   background-position: center;
-  opacity: 0.2;             /* 20% */
+  opacity: 0.4;             /* 20% */
   pointer-events: none;     /* tidak menghalangi klik */
 }
 a { color: var(--primary); text-decoration: none; }
