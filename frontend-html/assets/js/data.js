@@ -25,6 +25,35 @@ function dbGet(key, fallback) {
 function dbSet(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 function uid(prefix = "id") { return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}`; }
 
+/* ---------- Deteksi mode aktif (hybrid) ----------
+   CONFIG.MODE = 'auto' -> coba hubungi backend; kalau tidak merespons
+   dalam beberapa detik, otomatis pakai data lokal (localStorage).
+   Hasil deteksi disimpan di sessionStorage agar konsisten per sesi. */
+const MODE_KEY = "haji_mode_aktif";
+let _modeAktif = null;
+
+async function modeAktif() {
+  if (_modeAktif) return _modeAktif;
+  if (CONFIG.MODE !== "auto") return (_modeAktif = CONFIG.MODE);
+
+  const cached = sessionStorage.getItem(MODE_KEY);
+  if (cached) return (_modeAktif = cached);
+
+  let hasil = "local";
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), CONFIG.API_TIMEOUT_MS || 1500);
+    const res = await fetch(`${CONFIG.API_BASE_URL}/benefit`, { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (res.ok) hasil = "api";
+  } catch (e) {
+    hasil = "local"; // backend mati / tidak bisa dijangkau
+  }
+  sessionStorage.setItem(MODE_KEY, hasil);
+  return (_modeAktif = hasil);
+}
+async function isApi() { return (await modeAktif()) === "api"; }
+
 /* ---------- Helper panggil API backend (dipakai saat MODE = 'api') ---------- */
 async function apiFetch(path, options = {}) {
   const token = localStorage.getItem(DB_KEYS.TOKEN);
@@ -111,7 +140,7 @@ function adaptAnggotaFromApi(a) {
    SEED DATA (hanya dipakai di MODE = 'local')
    ========================================================= */
 function seedIfEmpty() {
-  if (CONFIG.MODE !== "local") return; // di mode 'api', data datang dari database sungguhan
+  // Data lokal selalu disiapkan sebagai cadangan bila backend tidak aktif.
 
   if (!localStorage.getItem(DB_KEYS.PROFIL)) {
     dbSet(DB_KEYS.PROFIL, {
@@ -161,7 +190,15 @@ function seedIfEmpty() {
     ]);
   }
 
-  if (!localStorage.getItem(DB_KEYS.ANGGOTA)) dbSet(DB_KEYS.ANGGOTA, []);
+  if (!localStorage.getItem(DB_KEYS.ANGGOTA)) {
+    // Akun demo — sama dengan akun pada seed backend (backend/prisma/seed.ts)
+    dbSet(DB_KEYS.ANGGOTA, [
+      { id: "ang-admin", nik: "0000000000", namaLengkap: "Administrator Balai", email: "admin@balaihaji.go.id",
+        noHp: "081200000000", password: "Admin123!", role: "ADMIN", status: "Aktif", tanggalDaftar: "2026-01-01T00:00:00.000Z" },
+      { id: "ang-demo", nik: "1111111111", namaLengkap: "Anggota Demo", email: "anggota@balaihaji.go.id",
+        noHp: "081211111111", password: "Anggota123!", role: "ANGGOTA", status: "Aktif", tanggalDaftar: "2026-01-01T00:00:00.000Z" },
+    ]);
+  }
   if (!localStorage.getItem(DB_KEYS.PENDAFTARAN)) dbSet(DB_KEYS.PENDAFTARAN, []);
 }
 
@@ -169,7 +206,7 @@ function seedIfEmpty() {
    MODUL 1: KEANGGOTAAN (register, login, session)
    ========================================================= */
 async function daftarAnggota({ nik, namaLengkap, email, noHp, password }) {
-  if (CONFIG.MODE === "api") {
+  if (await isApi()) {
     return apiFetch("/auth/register", {
       method: "POST",
       body: JSON.stringify({ nik, namaLengkap, email, noHp, password }),
@@ -194,7 +231,7 @@ async function daftarAnggota({ nik, namaLengkap, email, noHp, password }) {
 }
 
 async function loginAnggota(email, password) {
-  if (CONFIG.MODE === "api") {
+  if (await isApi()) {
     const hasil = await apiFetch("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
@@ -205,6 +242,7 @@ async function loginAnggota(email, password) {
       nama: hasil.profil.nama,
       email: hasil.profil.email,
       role: hasil.profil.role,
+      mode: "api",
     });
     return hasil.profil;
   }
@@ -218,12 +256,17 @@ async function loginAnggota(email, password) {
     nama: anggota.namaLengkap,
     email: anggota.email,
     role: anggota.role || "ANGGOTA",
+    mode: "local",
   });
   return anggota;
 }
 
 function getSession() {
-  return dbGet(DB_KEYS.SESSION, null); // sinkron di kedua mode, cukup baca localStorage
+  const session = dbGet(DB_KEYS.SESSION, null);
+  // Sesi dari mode lain (mis. login via API lalu backend mati) dianggap tidak berlaku
+  const mode = sessionStorage.getItem(MODE_KEY);
+  if (session && mode && session.mode && session.mode !== mode) return null;
+  return session;
 }
 function logout() {
   localStorage.removeItem(DB_KEYS.SESSION);
@@ -235,7 +278,7 @@ async function getAnggotaSaya() {
   const session = getSession();
   if (!session) return null;
 
-  if (CONFIG.MODE === "api") {
+  if (await isApi()) {
     const data = await apiFetch("/anggota/me");
     return adaptAnggotaFromApi(data);
   }
@@ -248,7 +291,7 @@ async function getAnggotaSaya() {
    MODUL 2, 3, 4, 5: JADWAL, KEGIATAN, BENEFIT, PROFIL
    ========================================================= */
 async function getJadwalList() {
-  if (CONFIG.MODE === "api") {
+  if (await isApi()) {
     const data = await apiFetch("/jadwal");
     return data.map(adaptJadwalFromApi);
   }
@@ -256,7 +299,7 @@ async function getJadwalList() {
 }
 
 async function getKegiatanList() {
-  if (CONFIG.MODE === "api") {
+  if (await isApi()) {
     const data = await apiFetch("/kegiatan");
     return data.map(adaptKegiatanFromApi);
   }
@@ -264,12 +307,13 @@ async function getKegiatanList() {
 }
 
 async function getKategoriList() {
-  if (CONFIG.MODE === "api") return apiFetch("/kegiatan/kategori");
-  return [...new Set(dbGet(DB_KEYS.KEGIATAN, []).map((k) => ({ id: k.kategori, namaKategori: k.kategori })))];
+  if (await isApi()) return apiFetch("/kegiatan/kategori");
+  const unik = [...new Set(dbGet(DB_KEYS.KEGIATAN, []).map((k) => k.kategori))];
+  return unik.map((nama) => ({ id: nama, namaKategori: nama }));
 }
 
 async function tambahKegiatan(data) {
-  if (CONFIG.MODE === "api") {
+  if (await isApi()) {
     return apiFetch("/kegiatan", { method: "POST", body: JSON.stringify(data) });
   }
   const kegiatan = { id: uid("keg"), nama: data.namaKegiatan, kategori: data.jenis, deskripsi: data.deskripsi };
@@ -280,7 +324,7 @@ async function tambahKegiatan(data) {
 }
 
 async function tambahJadwal(data) {
-  if (CONFIG.MODE === "api") {
+  if (await isApi()) {
     return apiFetch("/jadwal", { method: "POST", body: JSON.stringify(data) });
   }
   const jadwal = { id: uid("jdw"), ...data, kuotaTerisi: 0, kegiatanIds: data.kegiatanIds || [], status: "Dijadwalkan" };
@@ -295,7 +339,7 @@ function getKegiatanByIds(semuaKegiatan, ids) {
 }
 
 async function getBenefitList() {
-  if (CONFIG.MODE === "api") {
+  if (await isApi()) {
     const data = await apiFetch("/benefit");
     return data.map(adaptBenefitFromApi);
   }
@@ -303,7 +347,7 @@ async function getBenefitList() {
 }
 
 async function getProfil() {
-  if (CONFIG.MODE === "api") {
+  if (await isApi()) {
     const data = await apiFetch("/profil-balai");
     return adaptProfilFromApi(data);
   }
@@ -317,7 +361,7 @@ async function daftarKeJadwal(jadwalId) {
   const session = getSession();
   if (!session) throw new Error("Silakan masuk (login) terlebih dahulu sebelum mendaftar kegiatan.");
 
-  if (CONFIG.MODE === "api") {
+  if (await isApi()) {
     return apiFetch("/pendaftaran", { method: "POST", body: JSON.stringify({ jadwalId }) });
   }
 
@@ -347,7 +391,7 @@ async function getPendaftaranSaya() {
   const session = getSession();
   if (!session) return [];
 
-  if (CONFIG.MODE === "api") {
+  if (await isApi()) {
     const data = await apiFetch("/pendaftaran/saya");
     return data.map((p) => ({
       id: p.id,
@@ -366,5 +410,5 @@ async function getPendaftaranSaya() {
     .map((p) => ({ ...p, jadwal: jadwalList.find((j) => j.id === p.jadwalId) }));
 }
 
-/* Jalankan seed data (hanya efektif di mode 'local') */
+/* Siapkan data lokal (cadangan saat backend tidak aktif) */
 seedIfEmpty();

@@ -32,8 +32,8 @@
 
     <form id="formDaftar" novalidate>
       <div class="form-group">
-        <label for="nik">NOMOR PORSI</label>
-        <input type="text" id="nik" maxlength="16" placeholder="16 digit angka">
+        <label for="nik">Nomor Porsi</label>
+        <input type="text" id="nik" maxlength="10" inputmode="numeric" placeholder="10 digit angka">
         <div class="field-error" id="err-nik"></div>
       </div>
 
@@ -98,8 +98,8 @@
 
     let valid = true;
 
-    if (!/^\d{16}$/.test(nomorPorsi)) {
-      setFieldError("nik", "Nomor porsi harus terdiri dari 16 digit angka.");
+    if (!/^\d{10}$/.test(nomorPorsi)) {
+      setFieldError("nik", "Nomor porsi harus terdiri dari 10 digit angka.");
       valid = false;
     } else {
       setFieldError("nik", "");
@@ -132,6 +132,7 @@
     const pesan = [
       "Assalamu'alaikum, saya ingin mendaftar keanggotaan KBIHU Aisyiyah.",
       "",
+      `Nomor Porsi: ${nomorPorsi}`,
       `Nama: ${namaLengkap}`,
       `Email: ${email}`,
       `Nomor HP: ${noHp}`
@@ -140,7 +141,6 @@
     window.location.href =
       `https://wa.me/${nomorAdmin}?text=${encodeURIComponent(pesan)}`;
   });
-</script>
 </script>
 </body>
 </html>
