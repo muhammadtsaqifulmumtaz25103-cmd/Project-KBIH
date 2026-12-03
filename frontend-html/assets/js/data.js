@@ -143,8 +143,125 @@ function adaptAnggotaFromApi(a) {
 /* =========================================================
    SEED DATA (hanya dipakai di MODE = 'local')
    ========================================================= */
+// Detail tambahan tiap kegiatan (ditampilkan di kegiatan-detail.html)
+const DETAIL_KEGIATAN = {
+  "Teori Manasik Haji": {
+    "deskripsiLengkap": "Sesi kelas yang membahas seluruh rangkaian ibadah haji secara runtut, mulai dari niat ihram di miqat hingga tawaf wada'. Jemaah diajak memahami perbedaan rukun, wajib, dan sunnah haji agar dapat beribadah dengan tenang dan sesuai tuntunan.",
+    "tujuan": [
+      "Memahami rukun, wajib, dan sunnah haji",
+      "Mengetahui urutan ibadah haji dari awal hingga akhir",
+      "Mengenali hal-hal yang membatalkan dan mewajibkan dam"
+    ],
+    "materi": [
+      "Pengertian dan dasar hukum haji",
+      "Jenis haji: tamattu', ifrad, qiran",
+      "Rukun & wajib haji",
+      "Larangan ihram dan dam"
+    ],
+    "durasi": "2 × 90 menit",
+    "pemateri": "Ustadz pembimbing bersertifikat Kemenag",
+    "tempat": "Ruang kelas manasik",
+    "perlengkapan": [
+      "Buku manasik",
+      "Alat tulis"
+    ]
+  },
+  "Praktik Tawaf & Sa'i": {
+    "deskripsiLengkap": "Peserta mempraktikkan langsung tawaf tujuh putaran mengelilingi miniatur Ka'bah dan sa'i tujuh kali antara replika bukit Shafa dan Marwah, dipandu pembimbing yang mengoreksi posisi, arah, dan bacaan doa.",
+    "tujuan": [
+      "Mampu melakukan tawaf dengan arah dan hitungan yang benar",
+      "Mampu melaksanakan sa'i dari Shafa ke Marwah",
+      "Hafal doa-doa pokok saat tawaf dan sa'i"
+    ],
+    "materi": [
+      "Posisi memulai tawaf (Hajar Aswad)",
+      "Idhtiba' dan raml",
+      "Sa'i: urutan & hitungan",
+      "Doa-doa tawaf dan sa'i"
+    ],
+    "durasi": "3 jam",
+    "pemateri": "Tim pembimbing praktik",
+    "tempat": "Miniatur Ka'bah & area sa'i",
+    "perlengkapan": [
+      "Pakaian ihram / mukena putih",
+      "Sandal",
+      "Botol minum"
+    ]
+  },
+  "Praktik Lempar Jumrah": {
+    "deskripsiLengkap": "Simulasi lempar jumrah Ula, Wustha, dan Aqabah lengkap dengan penjelasan waktu afdhal, jumlah kerikil, dan tata tertib keselamatan di area jamarat.",
+    "tujuan": [
+      "Memahami waktu dan urutan lempar jumrah",
+      "Mampu melempar dengan benar dan aman",
+      "Mengetahui ketentuan nafar awal dan nafar tsani"
+    ],
+    "materi": [
+      "Mengumpulkan kerikil di Muzdalifah",
+      "Urutan jumrah Ula–Wustha–Aqabah",
+      "Keselamatan di area jamarat"
+    ],
+    "durasi": "2 jam",
+    "pemateri": "Tim pembimbing praktik",
+    "tempat": "Area simulasi jamarat",
+    "perlengkapan": [
+      "Pakaian olahraga",
+      "Topi",
+      "Botol minum"
+    ]
+  },
+  "Ceramah Kesehatan Jemaah": {
+    "deskripsiLengkap": "Tenaga medis memberikan materi menjaga stamina, pola makan, dan pencegahan heatstroke, serta pengelolaan obat bagi jemaah lansia dan dengan penyakit bawaan.",
+    "tujuan": [
+      "Mengenali risiko kesehatan selama ibadah haji",
+      "Mampu menjaga hidrasi dan stamina",
+      "Mengetahui pertolongan pertama heatstroke"
+    ],
+    "materi": [
+      "Persiapan fisik",
+      "Pola makan & hidrasi",
+      "Heatstroke",
+      "Obat pribadi & kartu kesehatan"
+    ],
+    "durasi": "90 menit",
+    "pemateri": "dr. Rina Kusumawati (Puskesmas Haji)",
+    "tempat": "Aula",
+    "perlengkapan": [
+      "Kartu kesehatan jemaah",
+      "Daftar obat rutin"
+    ]
+  },
+  "Simulasi Keberangkatan": {
+    "deskripsiLengkap": "Gladi resik seluruh alur keberangkatan: pemeriksaan dokumen di asrama haji, penimbangan bagasi, boarding, hingga proses imigrasi saat tiba di Jeddah atau Madinah.",
+    "tujuan": [
+      "Memahami alur embarkasi hingga kedatangan",
+      "Menyiapkan dokumen dan bagasi sesuai ketentuan",
+      "Mengurangi kebingungan saat di bandara"
+    ],
+    "materi": [
+      "Dokumen wajib: paspor, visa, gelang identitas",
+      "Aturan bagasi & barang terlarang",
+      "Alur imigrasi di Arab Saudi"
+    ],
+    "durasi": "Setengah hari",
+    "pemateri": "Petugas KBIHU & mitra embarkasi",
+    "tempat": "Aula & halaman KBIHU",
+    "perlengkapan": [
+      "Fotokopi paspor",
+      "Tas paspor",
+      "Koper kabin"
+    ]
+  }
+};
+
+// Naikkan versi ini bila data contoh berubah agar browser memuat ulang data
+const DATA_VERSION = "contoh-v2";
+
 function seedIfEmpty() {
   // Data lokal selalu disiapkan sebagai cadangan bila backend tidak aktif.
+  if (localStorage.getItem("haji_data_version") !== DATA_VERSION) {
+    Object.values(DB_KEYS).forEach((k) => { if (k !== DB_KEYS.TOKEN) localStorage.removeItem(k); });
+    localStorage.setItem("haji_data_version", DATA_VERSION);
+  }
 
   if (!localStorage.getItem(DB_KEYS.PROFIL)) {
     dbSet(DB_KEYS.PROFIL, {
@@ -172,7 +289,7 @@ function seedIfEmpty() {
       { id: uid("keg"), nama: "Praktik Lempar Jumrah", kategori: "Praktik", deskripsi: "Simulasi lempar jumrah lengkap dengan penjelasan waktu dan tata cara yang benar." },
       { id: uid("keg"), nama: "Ceramah Kesehatan Jemaah", kategori: "Ceramah", deskripsi: "Materi menjaga stamina dan kesehatan selama menjalani ibadah haji dari tenaga medis." },
       { id: uid("keg"), nama: "Simulasi Keberangkatan", kategori: "Praktik", deskripsi: "Gladi resik alur keberangkatan dari embarkasi hingga kedatangan di Tanah Suci." },
-    ]);
+    ].map((k) => ({ ...k, ...(DETAIL_KEGIATAN[k.nama] || {}) })));
   }
 
   if (!localStorage.getItem(DB_KEYS.JADWAL)) {
@@ -319,6 +436,16 @@ async function getKegiatanList() {
     return data.map(adaptKegiatanFromApi);
   }
   return dbGet(DB_KEYS.KEGIATAN, []);
+}
+
+// Detail satu kegiatan (dipakai di kegiatan-detail.html)
+async function getKegiatanById(id) {
+  if (await isApi()) {
+    return adaptKegiatanFromApi(await apiFetch(`/kegiatan/${encodeURIComponent(id)}`));
+  }
+  const k = dbGet(DB_KEYS.KEGIATAN, []).find((x) => x.id === id);
+  if (!k) throw new Error("Kegiatan tidak ditemukan.");
+  return k;
 }
 
 async function getKategoriList() {
