@@ -1,97 +1,171 @@
-# Sistem Pelatihan Haji — Satu Kode, Dua Mode
+# KBIHU Aisyiyah — Sistem Informasi Pelatihan Manasik Haji
 
-Project ini menggabungkan dua hal yang sebelumnya terpisah menjadi **satu kode frontend** yang bisa berjalan dengan dua cara berbeda, tinggal ganti **satu baris konfigurasi**:
+Website untuk KBIHU Aisyiyah (Kelompok Bimbingan Ibadah Haji dan Umrah) yang membantu calon jemaah
+melihat jadwal & materi manasik haji, mendaftar ke jadwal pelatihan, dan membantu admin mengelola data.
 
-| Mode | Butuh server? | Cocok untuk |
+**🌐 Demo langsung:** https://muhammadtsaqifulmumtaz25103-cmd.github.io/Project-KBIH/
+
+> Demo berjalan **tanpa server**: bila backend tidak aktif, website otomatis memakai data contoh
+> yang tersimpan di browser (`localStorage`). Lihat [Mode data](#mode-data).
+
+---
+
+## Akun demo
+
+| Peran | Email | Password |
 |---|---|---|
-| **`local`** (default) | Tidak — cukup buka `index.html` di browser | Demo cepat, kumpul tugas, tidak perlu install apapun |
-| **`api`** | Ya — jalankan backend NestJS di folder `backend/` | Aplikasi sungguhan dengan database PostgreSQL asli |
+| Admin | `admin@balaihaji.go.id` | `Admin123!` |
+| Anggota | `anggota@balaihaji.go.id` | `Anggota123!` |
 
-## Struktur Folder
+Akun yang sama tersedia di mode lokal (browser) maupun di backend (setelah `npm run prisma:seed`).
+
+---
+
+## Fitur
+
+**Pengunjung (tanpa login)**
+- Beranda, profil KBIHU (sejarah, visi-misi, kontak) dan **galeri foto** kegiatan
+- Daftar **jadwal pelatihan** lengkap dengan sisa kuota
+- Katalog **materi kegiatan** dengan filter kategori (Teori / Praktik / Ceramah)
+- Daftar **benefit** program
+- **Pendaftaran keanggotaan** — formulir tervalidasi (Nomor Porsi 10 digit, email, nomor HP)
+  yang dikirim ke WhatsApp admin
+
+**Anggota (login)**
+- Mendaftar ke jadwal pelatihan (cek kuota penuh, jadwal yang sudah lewat, dan pendaftaran ganda)
+- Halaman **Akun Saya**: data diri, status keanggotaan, riwayat pendaftaran jadwal
+
+**Admin (login sebagai admin → menu *Admin*)**
+- **Kegiatan:** tambah, ubah, hapus materi
+- **Jadwal:** tambah, ubah, hapus jadwal (validasi tanggal; kuota tidak boleh di bawah jumlah peserta;
+  jadwal yang sudah punya peserta tidak bisa dihapus)
+- **Anggota:** lihat semua anggota dan ubah status (Menunggu Verifikasi / Aktif / Ditolak / Nonaktif)
+- **Galeri:** tambah foto lewat URL dan hapus foto
+
+---
+
+## Teknologi
+
+| Bagian | Teknologi |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript (tanpa framework), responsif (mobile-friendly) |
+| Backend | NestJS 10, TypeScript, Prisma ORM, PostgreSQL |
+| Keamanan | JWT (access + refresh token), bcrypt untuk password, role guard (ADMIN / ANGGOTA), validasi DTO |
+| Dokumentasi API | Swagger (`/api/docs`) |
+| Testing | Jest (unit test service backend) |
+| Hosting | GitHub Pages (frontend) |
+
+---
+
+## Struktur folder
 
 ```
-combined/
-├── frontend-html/   -> Website (HTML+CSS+JS) — SATU kode untuk kedua mode
-│   └── assets/js/config.js   <- SATU-SATUNYA FILE YANG PERLU DIUBAH
-└── backend/         -> API NestJS + Prisma (dipakai hanya kalau MODE = 'api')
+Project-KBIH/
+├── index.html, tentang.html, jadwal.html, kegiatan.html,
+│   benefit.html, daftar.html, login.html, akun.html, admin.html   ← halaman website
+├── style.css                     ← seluruh tampilan
+├── frontend-html/assets/
+│   ├── js/config.js              ← pengaturan mode data & alamat API
+│   ├── js/data.js                ← lapisan data (localStorage atau API)
+│   ├── js/ui.js                  ← navbar, alert, helper tampilan
+│   └── img/                      ← gambar galeri contoh
+└── backend/                      ← REST API NestJS
+    ├── prisma/schema.prisma      ← skema database
+    ├── prisma/seed.ts            ← data awal (role, akun demo, profil, galeri)
+    └── src/                      ← modul: auth, anggota, jadwal, kegiatan,
+                                     pendaftaran, pembayaran, benefit, profil
 ```
 
-## Cara Pindah Mode
+---
 
-Buka file **`frontend-html/assets/js/config.js`**:
+## Cara menjalankan
 
-```js
-const CONFIG = {
-  MODE: "local",   // <-- ganti jadi "api" kalau backend sudah jalan
-  API_BASE_URL: "http://localhost:4000/api/v1",
-};
-```
+### 1. Frontend saja (paling cepat)
 
-Itu saja. Tidak ada file lain yang perlu diubah — semua halaman (`jadwal.html`, `daftar.html`, `akun.html`, dst) otomatis menyesuaikan, karena mereka memanggil fungsi yang sama (`getJadwalList()`, `daftarAnggota()`, dll) dari `assets/js/data.js`, dan fungsi itulah yang di baliknya memutuskan mau ambil data dari `localStorage` atau dari backend sungguhan.
-
-## Menjalankan Mode `local` (default, tanpa server)
-
-Langsung buka `frontend-html/index.html` di browser. Selesai. Data tersimpan di `localStorage` browser (lihat penjelasan lengkap di `frontend-html/README.md` bila ada, atau bagian bawah dokumen ini).
-
-## Menjalankan Mode `api` (sungguhan, dengan database)
+Buka `index.html` langsung di browser, atau jalankan server statis:
 
 ```bash
-# 1. Jalankan backend terlebih dahulu
-cd backend
-cp .env.example .env
-# sesuaikan DATABASE_URL di .env
-
-npm install
-npx prisma migrate dev --name init
-npm run prisma:seed
-npm run start:dev
-# backend jalan di http://localhost:4000/api/v1
-```
-
-```bash
-# 2. Ganti config.js
-# frontend-html/assets/js/config.js -> MODE: "api"
-```
-
-```bash
-# 3. Buka frontend-html/index.html di browser (lewat Live Server / http.server)
-cd frontend-html
 python3 -m http.server 5500
 # buka http://localhost:5500
 ```
 
-> Catatan: buka lewat server lokal (bukan langsung double-click file), karena beberapa browser membatasi `fetch()` dari halaman `file://` ke domain lain seperti `localhost:4000`.
+### 2. Frontend + backend (database sungguhan)
 
-## Bagaimana Ini Bisa Bekerja? (penjelasan teknis singkat)
+Prasyarat: Node.js 18+, PostgreSQL.
 
-Semua halaman HTML **tidak pernah** memanggil `localStorage` atau `fetch` secara langsung. Mereka selalu memanggil fungsi "netral" seperti:
-
-```js
-const jadwal = await getJadwalList();
-await daftarKeJadwal(jadwalId);
-await loginAnggota(email, password);
+```bash
+cd backend
+cp .env.example .env          # isi DATABASE_URL dan JWT secret
+npm install
+npx prisma migrate dev        # buat tabel
+npm run prisma:seed           # isi data awal & akun demo
+npm run start:dev             # API di http://localhost:4000/api/v1
 ```
 
-Fungsi-fungsi ini didefinisikan satu kali di `assets/js/data.js`, dan di dalamnya ada percabangan:
+Lalu buka frontend seperti langkah 1. Website otomatis mendeteksi backend yang aktif.
+Dokumentasi API interaktif: http://localhost:4000/api/docs
 
-```js
-async function getJadwalList() {
-  if (CONFIG.MODE === "api") {
-    // ambil dari backend NestJS via fetch()
-  }
-  return dbGet(DB_KEYS.JADWAL, []); // ambil dari localStorage
-}
+---
+
+## Mode data
+
+Diatur di `frontend-html/assets/js/config.js`:
+
+| `MODE` | Perilaku |
+|---|---|
+| `"auto"` (default) | Coba hubungi backend; bila tidak merespons dalam 1,5 detik, pakai data lokal |
+| `"local"` | Selalu pakai data di `localStorage` browser (tanpa server) |
+| `"api"` | Selalu pakai backend |
+
+Semua halaman memanggil fungsi yang sama dari `data.js` (`getJadwalList()`, `daftarKeJadwal()`, dll.),
+sehingga halaman tidak perlu tahu data berasal dari mana.
+
+Untuk mengulang data contoh di mode lokal: buka DevTools → Application → Local Storage → hapus kunci `haji_*`.
+
+---
+
+## Endpoint API utama
+
+Prefix: `/api/v1` · 🔒 = butuh login (JWT) · 👑 = khusus admin
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| POST | `/auth/register` | Registrasi anggota |
+| POST | `/auth/login` | Login, mendapat JWT |
+| GET | `/anggota/me` 🔒 | Profil anggota yang login |
+| GET | `/anggota` 👑 | Daftar semua anggota |
+| PATCH | `/anggota/:id/status` 👑 | Ubah status keanggotaan |
+| GET | `/jadwal` · `/jadwal/:id` | Daftar / detail jadwal |
+| POST · PATCH · DELETE | `/jadwal` · `/jadwal/:id` 👑 | Kelola jadwal |
+| GET | `/kegiatan` · `/kegiatan/kategori` | Daftar kegiatan & kategori |
+| POST · PATCH · DELETE | `/kegiatan` · `/kegiatan/:id` 👑 | Kelola kegiatan |
+| POST | `/pendaftaran` 🔒 | Daftar ke jadwal (cek kuota & status aktif) |
+| GET | `/pendaftaran/saya` 🔒 | Riwayat pendaftaran sendiri |
+| GET | `/benefit` | Daftar benefit |
+| GET | `/profil-balai` | Profil + galeri |
+| POST | `/profil-balai/:id/galeri` 👑 | Tambah foto galeri |
+| DELETE | `/profil-balai/galeri/:galeriId` 👑 | Hapus foto galeri |
+| POST | `/pembayaran/callback` | Callback payment gateway |
+
+---
+
+## Testing
+
+```bash
+cd backend
+npm test
 ```
 
-Supaya tampilan (HTML) tidak perlu tahu bedanya, data yang datang dari API juga "diseragamkan" bentuknya (fungsi `adaptJadwalFromApi()`, `adaptKegiatanFromApi()`, dst) supaya persis sama seperti data dari `localStorage`. Jadi kode yang me-render tabel/kartu di setiap halaman HTML **sama sekali tidak berubah**, siapa pun sumber datanya.
+19 unit test meliputi:
+- **AuthService** — tolak email/NIK ganda, password disimpan sebagai hash bcrypt, login gagal/berhasil, isi token JWT
+- **JadwalService** — validasi tanggal, kuota penuh, kuota tidak boleh di bawah peserta, larangan hapus jadwal berpeserta
+- **PendaftaranService** — anggota harus aktif, tolak pendaftaran ganda, pembuatan tagihan, penambahan kuota setelah bayar
 
-## Data yang Tersimpan di Mode `local`
+---
 
-- `haji_anggota`, `haji_jadwal`, `haji_kegiatan`, `haji_benefit`, `haji_profil`, `haji_pendaftaran`, `haji_session` — semuanya di `localStorage` browser
-- Otomatis terisi data contoh saat pertama kali dibuka (lihat `seedIfEmpty()` di `data.js`)
-- **Keterbatasan**: data tidak sinkron antar-browser/perangkat, dan hilang jika cache dibersihkan
+## Catatan
 
-## Kapan Pakai Mode Apa?
-
-- **Untuk dikumpulkan sebagai tugas / demo ke dosen** → pakai `local`. Tidak ribet, tinggal buka file, semua fitur (pendaftaran, login, daftar jadwal, kuota) tetap berfungsi nyata.
-- **Untuk pengembangan lanjutan / dipakai sungguhan oleh balai pelatihan** → pakai `api`, supaya data benar-benar tersimpan di database PostgreSQL dan bisa diakses banyak pengguna sekaligus dari device manapun.
+- File `.env` **tidak** disimpan di repository; gunakan `backend/.env.example` sebagai template.
+- Alamat pada data contoh masih **alamat contoh** — ubah di `frontend-html/assets/js/data.js`
+  (fungsi `seedIfEmpty`) dan `backend/prisma/seed.ts`.
+- Foto galeri bawaan adalah ilustrasi; admin dapat menambah foto asli lewat Panel Admin → Galeri.
