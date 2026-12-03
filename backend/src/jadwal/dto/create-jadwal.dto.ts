@@ -1,4 +1,4 @@
-import { IsArray, IsDateString, IsInt, IsString, Min } from 'class-validator';
+import { IsArray, IsDateString, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateJadwalDto {
@@ -20,6 +20,8 @@ export class CreateJadwalDto {
   lokasi: string;
 
   @ApiProperty({ example: ['id-kegiatan-1', 'id-kegiatan-2'], required: false })
+  @IsOptional()
   @IsArray()
+  @IsString({ each: true })
   kegiatanIds?: string[];
 }

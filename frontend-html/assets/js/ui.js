@@ -58,6 +58,21 @@ function hideAlert(elementId) {
   el.classList.remove("show");
 }
 
+// Escape teks sebelum dimasukkan ke innerHTML (mencegah XSS)
+function esc(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Ubah tanggal ISO menjadi format input[type=date] (YYYY-MM-DD)
+function toInputDate(iso) {
+  return iso ? String(iso).slice(0, 10) : "";
+}
+
 function formatTanggal(iso) {
   const d = new Date(iso);
   return d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });

@@ -12,6 +12,7 @@ const DB_KEYS = {
   BENEFIT: "haji_benefit",
   PROFIL: "haji_profil",
   PENDAFTARAN: "haji_pendaftaran",
+  GALERI: "haji_galeri",
   SESSION: "haji_session",   // { id, nama, email } - dipakai di kedua mode
   TOKEN: "haji_token",       // hanya dipakai saat MODE = 'api'
 };
@@ -96,7 +97,7 @@ function mapStatusPendaftaran(s) {
 /* ---------- Adapter: samakan bentuk data dari API dengan bentuk data lokal,
    supaya semua kode render di halaman HTML tidak perlu berubah ---------- */
 function adaptKegiatanFromApi(k) {
-  return { id: k.id, nama: k.namaKegiatan, kategori: k.jenis, deskripsi: k.deskripsi };
+  return { id: k.id, nama: k.namaKegiatan, kategori: k.jenis, kategoriId: k.kategoriId, deskripsi: k.deskripsi };
 }
 function adaptJadwalFromApi(j) {
   return {
@@ -115,6 +116,7 @@ function adaptBenefitFromApi(b) {
 }
 function adaptProfilFromApi(p) {
   return {
+    id: p.id,
     namaBalai: p.namaBalai,
     sejarah: p.sejarah,
     visi: p.visiMisi,
@@ -122,6 +124,7 @@ function adaptProfilFromApi(p) {
     alamat: p.alamat,
     kontak: p.kontak,
     jamLayanan: "",
+    galeri: p.galeri || [],
   };
 }
 function adaptAnggotaFromApi(a) {
@@ -132,6 +135,7 @@ function adaptAnggotaFromApi(a) {
     email: a.email,
     noHp: a.noHp,
     status: mapStatusKeanggotaan(a.statusKeanggotaan),
+    role: a.role ? a.role.nama : "ANGGOTA",
     tanggalDaftar: a.createdAt,
   };
 }
@@ -200,6 +204,16 @@ function seedIfEmpty() {
     ]);
   }
   if (!localStorage.getItem(DB_KEYS.PENDAFTARAN)) dbSet(DB_KEYS.PENDAFTARAN, []);
+
+  if (!localStorage.getItem(DB_KEYS.GALERI)) {
+    const img = "frontend-html/assets/img/";
+    dbSet(DB_KEYS.GALERI, [
+      { id: "gal-1", urlGambar: img + "galeri-1.svg", keterangan: "Praktik tawaf di miniatur Ka'bah" },
+      { id: "gal-2", urlGambar: img + "galeri-2.svg", keterangan: "Kelas teori manasik haji" },
+      { id: "gal-3", urlGambar: img + "galeri-3.svg", keterangan: "Simulasi lempar jumrah" },
+      { id: "gal-4", urlGambar: img + "galeri-4.svg", keterangan: "Simulasi keberangkatan jemaah" },
+    ]);
+  }
 }
 
 /* =========================================================
@@ -308,7 +322,7 @@ async function getKegiatanList() {
 
 async function getKategoriList() {
   if (await isApi()) return apiFetch("/kegiatan/kategori");
-  const unik = [...new Set(dbGet(DB_KEYS.KEGIATAN, []).map((k) => k.kategori))];
+  const unik = [...new Set(["Teori", "Praktik", "Ceramah", ...dbGet(DB_KEYS.KEGIATAN, []).map((k) => k.kategori)])];
   return unik.map((nama) => ({ id: nama, namaKategori: nama }));
 }
 
@@ -323,7 +337,17 @@ async function tambahKegiatan(data) {
   return kegiatan;
 }
 
+function validasiJadwal(data) {
+  if (data.tanggalMulai && data.tanggalSelesai && new Date(data.tanggalSelesai) < new Date(data.tanggalMulai)) {
+    throw new Error("Tanggal selesai tidak boleh sebelum tanggal mulai.");
+  }
+  if (data.kuota !== undefined && (!Number.isInteger(data.kuota) || data.kuota < 1)) {
+    throw new Error("Kuota minimal 1 peserta.");
+  }
+}
+
 async function tambahJadwal(data) {
+  validasiJadwal(data);
   if (await isApi()) {
     return apiFetch("/jadwal", { method: "POST", body: JSON.stringify(data) });
   }
@@ -332,6 +356,108 @@ async function tambahJadwal(data) {
   semua.push(jadwal);
   dbSet(DB_KEYS.JADWAL, semua);
   return jadwal;
+}
+
+/* ---------- Admin: ubah & hapus kegiatan ---------- */
+async function ubahKegiatan(id, data) {
+  if (await isApi()) {
+    return apiFetch(`/kegiatan/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+  }
+  const semua = dbGet(DB_KEYS.KEGIATAN, []);
+  const k = semua.find((x) => x.id === id);
+  if (!k) throw new Error("Kegiatan tidak ditemukan.");
+  Object.assign(k, { nama: data.namaKegiatan, kategori: data.jenis, deskripsi: data.deskripsi });
+  dbSet(DB_KEYS.KEGIATAN, semua);
+  return k;
+}
+
+async function hapusKegiatan(id) {
+  if (await isApi()) return apiFetch(`/kegiatan/${id}`, { method: "DELETE" });
+  dbSet(DB_KEYS.KEGIATAN, dbGet(DB_KEYS.KEGIATAN, []).filter((k) => k.id !== id));
+  // lepaskan kegiatan dari jadwal yang memakainya
+  const jadwal = dbGet(DB_KEYS.JADWAL, []);
+  jadwal.forEach((j) => { j.kegiatanIds = (j.kegiatanIds || []).filter((kid) => kid !== id); });
+  dbSet(DB_KEYS.JADWAL, jadwal);
+}
+
+/* ---------- Admin: ubah & hapus jadwal ---------- */
+async function ubahJadwal(id, data) {
+  validasiJadwal(data);
+  if (await isApi()) {
+    return apiFetch(`/jadwal/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+  }
+  const semua = dbGet(DB_KEYS.JADWAL, []);
+  const j = semua.find((x) => x.id === id);
+  if (!j) throw new Error("Jadwal tidak ditemukan.");
+  if (data.kuota < j.kuotaTerisi) {
+    throw new Error(`Kuota tidak boleh kurang dari peserta terdaftar (${j.kuotaTerisi}).`);
+  }
+  Object.assign(j, data);
+  dbSet(DB_KEYS.JADWAL, semua);
+  return j;
+}
+
+async function hapusJadwal(id) {
+  if (await isApi()) return apiFetch(`/jadwal/${id}`, { method: "DELETE" });
+  const adaPeserta = dbGet(DB_KEYS.PENDAFTARAN, []).some((p) => p.jadwalId === id);
+  if (adaPeserta) throw new Error("Jadwal tidak bisa dihapus karena sudah ada peserta terdaftar.");
+  dbSet(DB_KEYS.JADWAL, dbGet(DB_KEYS.JADWAL, []).filter((j) => j.id !== id));
+}
+
+/* ---------- Admin: daftar anggota & verifikasi status ---------- */
+const STATUS_ANGGOTA = ["MENUNGGU_VERIFIKASI", "AKTIF", "DITOLAK", "NONAKTIF"];
+
+async function getAnggotaList() {
+  if (await isApi()) {
+    const data = await apiFetch("/anggota");
+    return data.map(adaptAnggotaFromApi);
+  }
+  return dbGet(DB_KEYS.ANGGOTA, []).map(({ password, ...aman }) => ({ role: "ANGGOTA", ...aman }));
+}
+
+async function ubahStatusAnggota(id, statusEnum) {
+  if (!STATUS_ANGGOTA.includes(statusEnum)) throw new Error("Status tidak valid.");
+  if (await isApi()) {
+    return apiFetch(`/anggota/${id}/status`, { method: "PATCH", body: JSON.stringify({ status: statusEnum }) });
+  }
+  const semua = dbGet(DB_KEYS.ANGGOTA, []);
+  const a = semua.find((x) => x.id === id);
+  if (!a) throw new Error("Anggota tidak ditemukan.");
+  a.status = mapStatusKeanggotaan(statusEnum);
+  dbSet(DB_KEYS.ANGGOTA, semua);
+  return a;
+}
+
+/* ---------- Galeri foto balai ---------- */
+async function getGaleri() {
+  if (await isApi()) {
+    const profil = await apiFetch("/profil-balai");
+    return profil.galeri || [];
+  }
+  return dbGet(DB_KEYS.GALERI, []);
+}
+
+async function tambahGaleri({ urlGambar, keterangan }) {
+  if (!/^(https?:\/\/|frontend-html\/)/.test(urlGambar)) {
+    throw new Error("URL gambar harus diawali http:// atau https://");
+  }
+  if (await isApi()) {
+    const profil = await apiFetch("/profil-balai");
+    return apiFetch(`/profil-balai/${profil.id}/galeri`, {
+      method: "POST",
+      body: JSON.stringify({ urlGambar, keterangan }),
+    });
+  }
+  const semua = dbGet(DB_KEYS.GALERI, []);
+  const foto = { id: uid("gal"), urlGambar, keterangan };
+  semua.push(foto);
+  dbSet(DB_KEYS.GALERI, semua);
+  return foto;
+}
+
+async function hapusGaleri(id) {
+  if (await isApi()) return apiFetch(`/profil-balai/galeri/${id}`, { method: "DELETE" });
+  dbSet(DB_KEYS.GALERI, dbGet(DB_KEYS.GALERI, []).filter((g) => g.id !== id));
 }
 
 function getKegiatanByIds(semuaKegiatan, ids) {

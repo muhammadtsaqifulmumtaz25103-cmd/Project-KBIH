@@ -60,6 +60,20 @@ async function main() {
     },
   });
 
+  const galeriAwal = [
+    { id: 'seed-galeri-1', urlGambar: 'frontend-html/assets/img/galeri-1.svg', keterangan: "Praktik tawaf di miniatur Ka'bah" },
+    { id: 'seed-galeri-2', urlGambar: 'frontend-html/assets/img/galeri-2.svg', keterangan: 'Kelas teori manasik haji' },
+    { id: 'seed-galeri-3', urlGambar: 'frontend-html/assets/img/galeri-3.svg', keterangan: 'Simulasi lempar jumrah' },
+    { id: 'seed-galeri-4', urlGambar: 'frontend-html/assets/img/galeri-4.svg', keterangan: 'Simulasi keberangkatan jemaah' },
+  ];
+  for (const g of galeriAwal) {
+    await prisma.galeri.upsert({
+      where: { id: g.id },
+      update: {},
+      create: { ...g, balaiId: 'seed-profil-utama' },
+    });
+  }
+
   for (const namaKategori of ['TEORI', 'PRAKTIK', 'CERAMAH']) {
     const existingCategory = await prisma.kategoriKegiatan.findFirst({ where: { namaKategori } });
     if (!existingCategory) await prisma.kategoriKegiatan.create({ data: { namaKategori } });
