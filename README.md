@@ -1,7 +1,7 @@
 # KBIHU Aisyiyah — Sistem Informasi Pelatihan Manasik Haji
 
 Website untuk KBIHU Aisyiyah (Kelompok Bimbingan Ibadah Haji dan Umrah) yang membantu calon jemaah
-melihat jadwal & materi manasik haji, mendaftar ke jadwal pelatihan, dan membantu admin mengelola data.
+melihat jadwal & materi manasik haji dan mendaftar melalui WhatsApp, serta membantu admin mengelola data.
 
 **🌐 Demo langsung:** https://muhammadtsaqifulmumtaz25103-cmd.github.io/Project-KBIH/
 
@@ -10,14 +10,15 @@ melihat jadwal & materi manasik haji, mendaftar ke jadwal pelatihan, dan membant
 
 ---
 
-## Akun demo
+## Halaman admin
 
-| Peran | Email | Password |
-|---|---|---|
-| Admin | `admin@balaihaji.go.id` | `Admin123!` |
-| Anggota | `anggota@balaihaji.go.id` | `Anggota123!` |
+Panel admin terpisah dari website utama (tidak ditautkan di menu):
+
+- Login admin: **`/admin/login.html`**
+- Akun demo: `admin@balaihaji.go.id` / `Admin123!`
 
 Akun yang sama tersedia di mode lokal (browser) maupun di backend (setelah `npm run prisma:seed`).
+Akun non-admin ditolak di halaman login admin.
 
 ---
 
@@ -31,14 +32,11 @@ Akun yang sama tersedia di mode lokal (browser) maupun di backend (setelah `npm 
   (durasi, pemateri, tempat, perlengkapan), jadwal yang memuat kegiatan tersebut + tombol daftar,
   dan rekomendasi kegiatan sejenis
 - Daftar **benefit** program
-- **Pendaftaran keanggotaan** — formulir tervalidasi (Nomor Porsi 10 digit, email, nomor HP)
-  yang dikirim ke WhatsApp admin
+- **Pendaftaran** — formulir tervalidasi (Nomor Porsi 10 digit, email, nomor HP, jadwal pilihan)
+  yang dikirim ke WhatsApp admin. Tombol *Daftar* di halaman jadwal/detail kegiatan langsung
+  memilihkan jadwalnya; jadwal yang penuh atau sudah lewat tidak bisa dipilih.
 
-**Anggota (login)**
-- Mendaftar ke jadwal pelatihan (cek kuota penuh, jadwal yang sudah lewat, dan pendaftaran ganda)
-- Halaman **Akun Saya**: data diri, status keanggotaan, riwayat pendaftaran jadwal
-
-**Admin (login sebagai admin → menu *Admin*)**
+**Admin (`/admin/login.html`)**
 - **Kegiatan:** tambah, ubah, hapus materi
 - **Jadwal:** tambah, ubah, hapus jadwal (validasi tanggal; kuota tidak boleh di bawah jumlah peserta;
   jadwal yang sudah punya peserta tidak bisa dihapus)
@@ -65,8 +63,8 @@ Akun yang sama tersedia di mode lokal (browser) maupun di backend (setelah `npm 
 ```
 Project-KBIH/
 ├── index.html, tentang.html, jadwal.html, kegiatan.html,
-│   benefit.html, daftar.html, login.html, akun.html, admin.html,
-│   kegiatan-detail.html                                       ← halaman website
+│   benefit.html, daftar.html, kegiatan-detail.html             ← halaman website
+├── admin/login.html, admin/index.html                          ← panel admin (terpisah)
 ├── style.css                     ← seluruh tampilan
 ├── frontend-html/assets/
 │   ├── js/config.js              ← pengaturan mode data & alamat API
