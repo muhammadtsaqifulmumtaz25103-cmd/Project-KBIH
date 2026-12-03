@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tentang Balai | KBIHU Aisyiyah</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -18,19 +18,20 @@
       <a href="jadwal.html">Jadwal Kegiatan</a>
       <a href="kegiatan.html">Daftar Kegiatan</a>
       <a href="benefit.html">Benefit</a>
-      <span id="navAkun" style="display:flex; gap:4px;"></span>
+      <a href="daftar.html" class="nav-cta">Daftar</a>
     </nav>
   </div>
 </header>
 
 <main>
   <h1 class="page-title" id="namaBalai">Tentang Balai Pelatihan</h1>
-  <p class="page-subtitle">Sejarah, visi-misi, serta informasi kontak balai pelatihan.</p>
+  <p class="page-subtitle">Sejarah, visi-misi, serta informasi kontak KBIHU Aisyiyah.</p>
 
   <div class="tabs">
     <button class="tab-btn active" data-tab="sejarah">Sejarah</button>
     <button class="tab-btn" data-tab="visimisi">Visi &amp; Misi</button>
     <button class="tab-btn" data-tab="kontak">Kontak &amp; Lokasi</button>
+    <button class="tab-btn" data-tab="galeri">Galeri</button>
   </div>
 
   <div class="card">
@@ -54,19 +55,32 @@
       <h3>Jam Layanan</h3>
       <p id="isiJam" class="text-muted"></p>
     </div>
+
+    <div class="tab-panel" id="tab-galeri">
+      <h3 class="mt-0">Galeri Kegiatan</h3>
+      <div class="galeri-grid" id="isiGaleri"><p class="text-muted">Memuat galeri...</p></div>
+    </div>
   </div>
 </main>
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <div><strong>KBIHU Aisyiyah</strong></div>
-    <div><a href="index.html">Kembali ke Beranda</a></div>
+    <div>
+      <strong>KBIHU Aisyiyah</strong><br>
+      Jl. Contoh No. 45 (alamat contoh)<br>
+      WhatsApp: 0819-1501-7687
+    </div>
+    <div>
+      <a href="tentang.html">Tentang Kami</a> ·
+      <a href="jadwal.html">Jadwal</a> ·
+      <a href="daftar.html">Pendaftaran</a>
+    </div>
   </div>
 </footer>
 
-<script src="frontend-html/assets/js/config.js"></script>
-<script src="frontend-html/assets/js/data.js"></script>
-<script src="frontend-html/assets/js/ui.js"></script>
+<script src="frontend-html/assets/js/config.js?v=6"></script>
+<script src="frontend-html/assets/js/data.js?v=6"></script>
+<script src="frontend-html/assets/js/ui.js?v=6"></script>
 <script>
   async function muatProfil() {
     let profil = {};
@@ -91,6 +105,23 @@
     });
   }
   muatProfil();
+
+  async function muatGaleri() {
+    const el = document.getElementById("isiGaleri");
+    try {
+      const list = await getGaleri();
+      el.innerHTML = list.length === 0
+        ? `<p class="text-muted">Belum ada foto.</p>`
+        : list.map((g) => `
+          <figure class="galeri-item">
+            <img src="${esc(g.urlGambar)}" alt="${esc(g.keterangan || "Foto kegiatan")}" loading="lazy">
+            <figcaption>${esc(g.keterangan || "")}</figcaption>
+          </figure>`).join("");
+    } catch (e) {
+      el.innerHTML = `<p class="text-muted">Gagal memuat galeri: ${esc(e.message)}</p>`;
+    }
+  }
+  muatGaleri();
 
   // Tab switcher
   document.querySelectorAll(".tab-btn").forEach((btn) => {

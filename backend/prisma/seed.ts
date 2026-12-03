@@ -52,13 +52,27 @@ async function main() {
     update: {},
     create: {
       id: 'seed-profil-utama',
-      namaBalai: 'Balai Pelatihan Manasik Haji',
-      sejarah: 'Diisi sesuai sejarah resmi balai pelatihan.',
-      visiMisi: 'Diisi sesuai visi dan misi balai pelatihan.',
-      alamat: 'Diisi sesuai alamat balai pelatihan.',
-      kontak: '(021) 000-0000',
+      namaBalai: 'KBIHU Aisyiyah',
+      sejarah: 'Diisi sesuai sejarah resmi KBIHU Aisyiyah.',
+      visiMisi: 'Diisi sesuai visi dan misi KBIHU Aisyiyah.',
+      alamat: 'Jl. Contoh No. 45 (alamat contoh)',
+      kontak: 'WhatsApp: 0819-1501-7687',
     },
   });
+
+  const galeriAwal = [
+    { id: 'seed-galeri-1', urlGambar: 'frontend-html/assets/img/galeri-1.svg', keterangan: "Praktik tawaf di miniatur Ka'bah" },
+    { id: 'seed-galeri-2', urlGambar: 'frontend-html/assets/img/galeri-2.svg', keterangan: 'Kelas teori manasik haji' },
+    { id: 'seed-galeri-3', urlGambar: 'frontend-html/assets/img/galeri-3.svg', keterangan: 'Simulasi lempar jumrah' },
+    { id: 'seed-galeri-4', urlGambar: 'frontend-html/assets/img/galeri-4.svg', keterangan: 'Simulasi keberangkatan jemaah' },
+  ];
+  for (const g of galeriAwal) {
+    await prisma.galeri.upsert({
+      where: { id: g.id },
+      update: {},
+      create: { ...g, balaiId: 'seed-profil-utama' },
+    });
+  }
 
   for (const namaKategori of ['TEORI', 'PRAKTIK', 'CERAMAH']) {
     const existingCategory = await prisma.kategoriKegiatan.findFirst({ where: { namaKategori } });

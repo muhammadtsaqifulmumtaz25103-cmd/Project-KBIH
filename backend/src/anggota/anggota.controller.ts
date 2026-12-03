@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { AnggotaService } from './anggota.service';
+import { UpdateStatusDto } from './dto/update-status.dto';
 
 @ApiTags('Anggota')
 @ApiBearerAuth()
@@ -35,5 +36,13 @@ export class AnggotaController {
   @Patch('dokumen/:id/verifikasi')
   verifikasi(@Param('id') id: string, @Body() body: { disetujui: boolean }) {
     return this.anggotaService.verifikasiDokumen(id, body.disetujui);
+  }
+
+  // Admin: verifikasi / ubah status keanggotaan secara langsung
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  @Patch(':id/status')
+  ubahStatus(@Param('id') id: string, @Body() dto: UpdateStatusDto) {
+    return this.anggotaService.ubahStatus(id, dto.status);
   }
 }

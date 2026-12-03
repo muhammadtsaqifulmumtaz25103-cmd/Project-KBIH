@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { StatusKeanggotaan } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -58,5 +59,15 @@ export class AnggotaService {
       orderBy: { createdAt: 'desc' },
     });
     return list.map(({ passwordHash, ...safe }) => safe);
+  }
+
+  async ubahStatus(id: string, status: StatusKeanggotaan) {
+    const ada = await this.prisma.anggota.findUnique({ where: { id } });
+    if (!ada) throw new NotFoundException('Anggota tidak ditemukan');
+    const { passwordHash, ...safe } = await this.prisma.anggota.update({
+      where: { id },
+      data: { statusKeanggotaan: status },
+    });
+    return safe;
   }
 }

@@ -21,4 +21,10 @@ export class ProfilService {
   addGaleri(balaiId: string, urlGambar: string, keterangan?: string) {
     return this.prisma.galeri.create({ data: { balaiId, urlGambar, keterangan } });
   }
+
+  async hapusGaleri(id: string) {
+    const ada = await this.prisma.galeri.findUnique({ where: { id } });
+    if (!ada) throw new NotFoundException('Foto galeri tidak ditemukan');
+    return this.prisma.galeri.delete({ where: { id } });
+  }
 }
