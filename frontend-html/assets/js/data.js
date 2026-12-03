@@ -148,9 +148,10 @@ function seedIfEmpty() {
 
   if (!localStorage.getItem(DB_KEYS.PROFIL)) {
     dbSet(DB_KEYS.PROFIL, {
-      namaBalai: "Balai Pelatihan Manasik Haji Nusantara",
+      // CONTOH: ganti nama, sejarah, alamat & kontak sesuai data asli KBIHU
+      namaBalai: "KBIHU Aisyiyah",
       sejarah:
-        "Balai Pelatihan Manasik Haji Nusantara berdiri sejak tahun 2005 dengan tujuan mempersiapkan calon jemaah haji secara fisik, mental, dan spiritual sebelum keberangkatan. Selama lebih dari dua dekade, balai ini telah membina ribuan alumni yang tersebar di berbagai daerah.",
+        "KBIHU Aisyiyah (Kelompok Bimbingan Ibadah Haji dan Umrah) berdiri sejak tahun 2005 dengan tujuan mempersiapkan calon jemaah haji secara fisik, mental, dan spiritual sebelum keberangkatan. Selama lebih dari dua dekade, KBIHU Aisyiyah telah membina ribuan alumni yang tersebar di berbagai daerah.",
       visi: "Menjadi pusat pelatihan manasik haji terdepan yang menghasilkan jemaah yang mandiri, tertib, dan mabrur.",
       misi: [
         "Menyelenggarakan pelatihan manasik haji yang komprehensif dan berkualitas.",
@@ -158,8 +159,8 @@ function seedIfEmpty() {
         "Menyediakan pendampingan sebelum, selama, dan sesudah pelaksanaan ibadah haji.",
         "Membangun jejaring alumni untuk saling berbagi pengalaman dan dukungan.",
       ],
-      alamat: "Jl. Pelatihan Haji No. 45, Jakarta Timur, DKI Jakarta",
-      kontak: "(021) 555-0192 · info@balaihaji-nusantara.go.id",
+      alamat: "Jl. Contoh No. 45 (alamat contoh)",
+      kontak: "WhatsApp: 0819-1501-7687",
       jamLayanan: "Senin–Jumat, 08.00–16.00 WIB",
     });
   }
@@ -167,7 +168,7 @@ function seedIfEmpty() {
   if (!localStorage.getItem(DB_KEYS.KEGIATAN)) {
     dbSet(DB_KEYS.KEGIATAN, [
       { id: uid("keg"), nama: "Teori Manasik Haji", kategori: "Teori", deskripsi: "Pemaparan rukun, wajib, dan sunnah haji secara sistematis oleh pembina bersertifikat." },
-      { id: uid("keg"), nama: "Praktik Tawaf & Sa'i", kategori: "Praktik", deskripsi: "Simulasi praktik tawaf dan sa'i di area miniatur Ka'bah dan bukit Shafa-Marwah balai pelatihan." },
+      { id: uid("keg"), nama: "Praktik Tawaf & Sa'i", kategori: "Praktik", deskripsi: "Simulasi praktik tawaf dan sa'i di area miniatur Ka'bah dan bukit Shafa-Marwah." },
       { id: uid("keg"), nama: "Praktik Lempar Jumrah", kategori: "Praktik", deskripsi: "Simulasi lempar jumrah lengkap dengan penjelasan waktu dan tata cara yang benar." },
       { id: uid("keg"), nama: "Ceramah Kesehatan Jemaah", kategori: "Ceramah", deskripsi: "Materi menjaga stamina dan kesehatan selama menjalani ibadah haji dari tenaga medis." },
       { id: uid("keg"), nama: "Simulasi Keberangkatan", kategori: "Praktik", deskripsi: "Gladi resik alur keberangkatan dari embarkasi hingga kedatangan di Tanah Suci." },
@@ -178,15 +179,15 @@ function seedIfEmpty() {
     const kegiatan = dbGet(DB_KEYS.KEGIATAN, []);
     const idKeg = (i) => (kegiatan[i] ? kegiatan[i].id : null);
     dbSet(DB_KEYS.JADWAL, [
-      { id: uid("jdw"), tanggalMulai: "2026-11-10", tanggalSelesai: "2026-11-13", lokasi: "Aula Utama Balai Pelatihan, Jakarta Timur", kuota: 40, kuotaTerisi: 28, kegiatanIds: [idKeg(0), idKeg(1), idKeg(3)], status: "Dijadwalkan" },
-      { id: uid("jdw"), tanggalMulai: "2026-12-01", tanggalSelesai: "2026-12-04", lokasi: "Gedung Serbaguna Balai Pelatihan, Bekasi", kuota: 30, kuotaTerisi: 30, kegiatanIds: [idKeg(0), idKeg(2), idKeg(4)], status: "Dijadwalkan" },
-      { id: uid("jdw"), tanggalMulai: "2027-01-15", tanggalSelesai: "2027-01-18", lokasi: "Aula Utama Balai Pelatihan, Jakarta Timur", kuota: 50, kuotaTerisi: 5, kegiatanIds: [idKeg(0), idKeg(1), idKeg(2), idKeg(3), idKeg(4)], status: "Dijadwalkan" },
+      { id: uid("jdw"), tanggalMulai: "2027-02-10", tanggalSelesai: "2027-02-13", lokasi: "Aula Utama KBIHU Aisyiyah", kuota: 40, kuotaTerisi: 28, kegiatanIds: [idKeg(0), idKeg(1), idKeg(3)], status: "Dijadwalkan" },
+      { id: uid("jdw"), tanggalMulai: "2027-03-01", tanggalSelesai: "2027-03-04", lokasi: "Gedung Serbaguna KBIHU Aisyiyah", kuota: 30, kuotaTerisi: 30, kegiatanIds: [idKeg(0), idKeg(2), idKeg(4)], status: "Dijadwalkan" },
+      { id: uid("jdw"), tanggalMulai: "2027-04-15", tanggalSelesai: "2027-04-18", lokasi: "Aula Utama KBIHU Aisyiyah", kuota: 50, kuotaTerisi: 5, kegiatanIds: [idKeg(0), idKeg(1), idKeg(2), idKeg(3), idKeg(4)], status: "Dijadwalkan" },
     ]);
   }
 
   if (!localStorage.getItem(DB_KEYS.BENEFIT)) {
     dbSet(DB_KEYS.BENEFIT, [
-      { id: uid("ben"), judul: "Sertifikat Resmi", deskripsi: "Setiap peserta yang lulus pelatihan mendapatkan sertifikat resmi dari balai pelatihan." },
+      { id: uid("ben"), judul: "Sertifikat Resmi", deskripsi: "Setiap peserta yang lulus pelatihan mendapatkan sertifikat resmi dari KBIHU Aisyiyah." },
       { id: uid("ben"), judul: "Pendampingan Pembina Berpengalaman", deskripsi: "Dibimbing langsung oleh pembina yang telah berpengalaman membina ribuan jemaah." },
       { id: uid("ben"), judul: "Fasilitas Praktik Lengkap", deskripsi: "Tersedia miniatur Ka'bah, area sa'i, dan lokasi simulasi lempar jumrah." },
       { id: uid("ben"), judul: "Jejaring Alumni", deskripsi: "Bergabung dengan komunitas alumni untuk berbagi pengalaman sebelum dan sesudah haji." },
@@ -233,7 +234,7 @@ async function daftarAnggota({ nik, namaLengkap, email, noHp, password }) {
     throw new Error("Email sudah terdaftar. Silakan gunakan email lain atau masuk.");
   }
   if (anggotaList.some((a) => a.nik === nik)) {
-    throw new Error("NIK sudah terdaftar sebelumnya.");
+    throw new Error("Nomor porsi sudah terdaftar sebelumnya.");
   }
   const anggotaBaru = {
     id: uid("ang"), nik, namaLengkap, email, noHp, password,

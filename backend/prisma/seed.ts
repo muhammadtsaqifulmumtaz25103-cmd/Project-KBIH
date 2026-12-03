@@ -52,11 +52,11 @@ async function main() {
     update: {},
     create: {
       id: 'seed-profil-utama',
-      namaBalai: 'Balai Pelatihan Manasik Haji',
-      sejarah: 'Diisi sesuai sejarah resmi balai pelatihan.',
-      visiMisi: 'Diisi sesuai visi dan misi balai pelatihan.',
-      alamat: 'Diisi sesuai alamat balai pelatihan.',
-      kontak: '(021) 000-0000',
+      namaBalai: 'KBIHU Aisyiyah',
+      sejarah: 'Diisi sesuai sejarah resmi KBIHU Aisyiyah.',
+      visiMisi: 'Diisi sesuai visi dan misi KBIHU Aisyiyah.',
+      alamat: 'Jl. Contoh No. 45 (alamat contoh)',
+      kontak: 'WhatsApp: 0819-1501-7687',
     },
   });
 
